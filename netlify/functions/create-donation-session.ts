@@ -263,7 +263,20 @@ export const handler: Handler = async (event) => {
         payment_behavior: 'default_incomplete',
         payment_settings: {
           save_default_payment_method: 'on_subscription',
-          payment_method_types: ['card', 'us_bank_account'],
+          // 'link' matters more than it looks. The one-time path above uses
+          // automatic_payment_methods, so Stripe offers whatever the account
+          // has enabled — which resolves to [card, link, us_bank_account,
+          // customer_balance]. This list is set by hand, and it left Link out,
+          // so a monthly donor had to type a full card number where a one-time
+          // donor could tap once. Link carries 22% of gifts and 17% of dollars
+          // since this form went live (34 card-via-Link + 6 Link, Jun-Dec 2026),
+          // and none of it could ever reach a recurring gift.
+          //
+          // Kept as an explicit list rather than switched to the account
+          // default, because dropping it would also pull in customer_balance —
+          // bank-transfer invoicing, which is not a thing to put in front of a
+          // donor setting up $25 a month.
+          payment_method_types: ['card', 'link', 'us_bank_account'],
         },
         expand: ['latest_invoice.payment_intent'],
         metadata: {
