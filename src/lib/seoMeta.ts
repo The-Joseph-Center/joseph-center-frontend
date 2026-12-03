@@ -45,8 +45,14 @@ export interface PageMeta {
   description: string;
   /** Absolute URL, when a page deserves its own card. Defaults to the site card. */
   image?: string;
+  imageAlt?: string;
+  /** Only set alongside `image`, and only when the size is actually known. */
+  imageWidth?: number;
+  imageHeight?: number;
   /** og:type. 'website' unless given. */
   type?: 'website' | 'article';
+  /** ISO date. Emitted as article:published_time for articles. */
+  publishedAt?: string;
   /** Excluded from the sitemap and marked noindex. */
   noindex?: boolean;
 }
@@ -219,9 +225,11 @@ export interface ResolvedMeta {
   description: string;
   canonical: string;
   image: string;
-  /** True when `image` is the site card, whose dimensions we can declare. */
-  imageIsDefault: boolean;
+  imageAlt: string;
+  imageWidth: number;
+  imageHeight: number;
   type: string;
+  publishedAt?: string;
   noindex: boolean;
 }
 
@@ -230,23 +238,32 @@ const FALLBACK: PageMeta = {
   description: `Purpose-driven solutions from ${SITE_NAME}.`,
 };
 
-/** Everything a head needs for one path, with defaults filled in. */
-export function resolveMeta(path: string): ResolvedMeta {
-  const meta = pageMeta[path] ?? FALLBACK;
-  const title = meta.title.includes(SITE_NAME)
-    ? meta.title
-    : `${meta.title} — ${SITE_NAME}`;
+/**
+ * Everything a head needs for one path, with defaults filled in.
+ *
+ * `meta` is passed explicitly for the Sanity-backed routes, whose copy is not
+ * in the table above because it lives in the CMS — see scripts/sanity-routes.ts.
+ */
+export function resolveMeta(path: string, meta?: PageMeta): ResolvedMeta {
+  const m = meta ?? pageMeta[path] ?? FALLBACK;
+  const title = m.title.includes(SITE_NAME) ? m.title : `${m.title} — ${SITE_NAME}`;
   return {
     path,
     title,
-    description: meta.description,
+    description: m.description,
     // The home page is the bare origin: a canonical of ".../" and "..." being
     // two URLs for one page is exactly what canonical exists to prevent.
     canonical: `${SITE_URL}${path === '/' ? '' : path}`,
-    image: meta.image ?? DEFAULT_IMAGE,
-    imageIsDefault: !meta.image,
-    type: meta.type ?? 'website',
-    noindex: meta.noindex ?? false,
+    image: m.image ?? DEFAULT_IMAGE,
+    imageAlt: m.imageAlt ?? OG_IMAGE_ALT,
+    // A page bringing its own image must declare its size, or it gets the
+    // site card's — which would be a lie. sanity-routes.ts asks the CDN for an
+    // exact 1200x630 crop so the size is always known.
+    imageWidth: m.image ? (m.imageWidth ?? OG_IMAGE_WIDTH) : OG_IMAGE_WIDTH,
+    imageHeight: m.image ? (m.imageHeight ?? OG_IMAGE_HEIGHT) : OG_IMAGE_HEIGHT,
+    type: m.type ?? 'website',
+    publishedAt: m.publishedAt,
+    noindex: m.noindex ?? false,
   };
 }
 
@@ -286,13 +303,18 @@ export function headTags(m: ResolvedMeta): HeadTag[] {
     { key: 'name', attr: 'twitter:description', content: m.description },
     { key: 'name', attr: 'twitter:image', content: m.image },
   ];
-  if (m.imageIsDefault) {
-    tags.push(
-      { key: 'property', attr: 'og:image:width', content: String(OG_IMAGE_WIDTH) },
-      { key: 'property', attr: 'og:image:height', content: String(OG_IMAGE_HEIGHT) },
-      { key: 'property', attr: 'og:image:alt', content: OG_IMAGE_ALT },
-      { key: 'name', attr: 'twitter:image:alt', content: OG_IMAGE_ALT }
-    );
+  tags.push(
+    { key: 'property', attr: 'og:image:width', content: String(m.imageWidth) },
+    { key: 'property', attr: 'og:image:height', content: String(m.imageHeight) },
+    { key: 'property', attr: 'og:image:alt', content: m.imageAlt },
+    { key: 'name', attr: 'twitter:image:alt', content: m.imageAlt }
+  );
+  if (m.type === 'article' && m.publishedAt) {
+    tags.push({
+      key: 'property',
+      attr: 'article:published_time',
+      content: m.publishedAt,
+    });
   }
   if (m.noindex) {
     tags.push({ key: 'name', attr: 'robots', content: 'noindex, follow' });

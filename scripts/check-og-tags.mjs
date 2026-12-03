@@ -21,9 +21,11 @@ import { fileURLToPath } from 'node:url';
 import {
   OG_IMAGE_PATH,
   SITE_URL,
+  pageMeta,
   prerenderablePaths,
   resolveMeta,
 } from '../src/lib/seoMeta.ts';
+import { absolute, fetchDynamicRoutes } from './sanity-routes.ts';
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const problems = [];
@@ -60,7 +62,16 @@ const REQUIRED = [
   ['name', 'twitter:card'],
 ];
 
-for (const path of prerenderablePaths()) {
+// The dynamic list is re-derived from Sanity rather than read back from
+// anything the prerender wrote. A check that trusts its subject's own notes
+// only proves the notes are self-consistent.
+const dynamic = await fetchDynamicRoutes();
+const pages = [
+  ...prerenderablePaths().map((path) => ({ path, meta: undefined })),
+  ...dynamic.map((r) => ({ path: r.path, meta: r.meta })),
+];
+
+for (const { path, meta } of pages) {
   const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
   let html;
   try {
@@ -70,7 +81,7 @@ for (const path of prerenderablePaths()) {
     continue;
   }
 
-  const expected = resolveMeta(path);
+  const expected = resolveMeta(path, meta);
 
   const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '';
   if (!title) fail(path, 'no <title>');
@@ -102,7 +113,54 @@ for (const path of prerenderablePaths()) {
   }
 }
 
-// 3. Sanity check on the configured origin, since every URL is built from it.
+// 3. The sitemap must describe the site that was just built.
+//
+// The file this replaced listed three literal route patterns — a crawler
+// asking for "/programs/:slug" gets the SPA shell and a 200, so nothing
+// anywhere reports the problem.
+try {
+  const sitemap = await readFile(join(DIST, 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+
+  if (!locs.length) fail('sitemap.xml', 'no <loc> entries');
+
+  for (const loc of locs) {
+    if (!loc.startsWith(`${SITE_URL}/`) && loc !== SITE_URL) {
+      fail('sitemap.xml', `"${loc}" is not a URL on this site`);
+      continue;
+    }
+    // "/programs/:slug" — a pattern that leaked out of the router.
+    if (/\/:[a-zA-Z]/.test(loc)) {
+      fail('sitemap.xml', `"${loc}" is a route pattern, not a URL`);
+      continue;
+    }
+    const path = loc.replace(SITE_URL, '') || '/';
+    const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
+    try {
+      await stat(file);
+    } catch {
+      fail('sitemap.xml', `"${loc}" has no page in dist`);
+    }
+  }
+
+  // And every indexable page must be listed, or it is invisible by omission.
+  const listed = new Set(locs);
+  for (const { path, meta } of pages) {
+    const noindex = meta ? meta.noindex : pageMeta[path]?.noindex;
+    if (noindex) {
+      if (listed.has(absolute(path))) {
+        fail('sitemap.xml', `${path} is noindex but is listed`);
+      }
+    } else if (!listed.has(absolute(path))) {
+      fail('sitemap.xml', `${path} was prerendered but is not listed`);
+    }
+  }
+} catch (err) {
+  if (err?.code === 'ENOENT') fail('sitemap.xml', 'missing — did generate-sitemap.ts run?');
+  else throw err;
+}
+
+// 4. Sanity check on the configured origin, since every URL is built from it.
 if (!SITE_URL.startsWith('https://') || SITE_URL.endsWith('/')) {
   fail('SITE_URL', `"${SITE_URL}" should be an https origin with no trailing slash`);
 }
@@ -115,5 +173,7 @@ if (problems.length) {
 }
 
 console.log(
-  `check-og-tags: ${prerenderablePaths().length} pages carry complete tags, and ${OG_IMAGE_PATH} exists`
+  `check-og-tags: ${pages.length} pages carry complete tags ` +
+    `(${pages.length - dynamic.length} static, ${dynamic.length} from Sanity), ` +
+    `${OG_IMAGE_PATH} exists, and the sitemap matches`
 );

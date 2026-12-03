@@ -32,7 +32,9 @@ import {
   prerenderablePaths,
   resolveMeta,
   schemaJsonLd,
+  type PageMeta,
 } from '../src/lib/seoMeta.ts';
+import { fetchDynamicRoutes } from './sanity-routes.ts';
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const START = '<!-- seo:start -->';
@@ -46,8 +48,8 @@ const esc = (s: string) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-function headFor(path: string): string {
-  const m = resolveMeta(path);
+function headFor(path: string, meta?: PageMeta): string {
+  const m = resolveMeta(path, meta);
   const lines = [
     START,
     `<link rel="canonical" href="${esc(m.canonical)}" />`,
@@ -75,8 +77,8 @@ function strip(html: string): string {
   return html.slice(0, i).replace(/\s+$/, '\n    ') + html.slice(j + END.length);
 }
 
-function inject(template: string, path: string): string {
-  const m = resolveMeta(path);
+function inject(template: string, path: string, meta?: PageMeta): string {
+  const m = resolveMeta(path, meta);
   let html = strip(template);
   if (!/<title>[\s\S]*?<\/title>/.test(html)) {
     throw new Error('dist/index.html has no <title> to replace');
@@ -86,14 +88,19 @@ function inject(template: string, path: string): string {
     `<title>${esc(m.title)}</title>`
   );
   if (!html.includes('</head>')) throw new Error('dist/index.html has no </head>');
-  return html.replace('</head>', `  ${headFor(path)}\n  </head>`);
+  return html.replace('</head>', `  ${headFor(path, meta)}\n  </head>`);
 }
 
 const template = strip(await readFile(join(DIST, 'index.html'), 'utf8'));
-const paths = prerenderablePaths();
 
-for (const path of paths) {
-  const html = inject(template, path);
+const dynamic = await fetchDynamicRoutes();
+const pages: { path: string; meta?: PageMeta }[] = [
+  ...prerenderablePaths().map((path) => ({ path })),
+  ...dynamic.map((r) => ({ path: r.path, meta: r.meta })),
+];
+
+for (const { path, meta } of pages) {
+  const html = inject(template, path, meta);
   // '/' is the template's own file; everything else gets a directory so
   // Netlify's pretty-URL handling serves it without a redirect.
   const out = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
@@ -101,4 +108,7 @@ for (const path of paths) {
   await writeFile(out, html, 'utf8');
 }
 
-console.log(`prerender-meta: wrote ${paths.length} pages with static head tags`);
+console.log(
+  `prerender-meta: wrote ${pages.length} pages ` +
+    `(${pages.length - dynamic.length} static, ${dynamic.length} from Sanity)`
+);
