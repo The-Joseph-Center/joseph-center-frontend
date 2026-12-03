@@ -1,18 +1,6 @@
 <script setup lang="ts">
-import { useHead } from '@unhead/vue';
 import { useStayConnectedForm } from '@/composables/useStayConnectedForm';
 import SmartLink from '@/components/ui/SmartLink.vue';
-
-useHead({
-  title: 'Stay Connected — The Joseph Center',
-  meta: [
-    {
-      name: 'description',
-      content:
-        'Subscribe to The Joseph Center newsletter and text updates. Get monthly program highlights, event news, and stories of hope.',
-    },
-  ],
-});
 
 const { form, submitting, submitted, error, needsPhone, handleSubmit } =
   useStayConnectedForm('stay-connected-page');

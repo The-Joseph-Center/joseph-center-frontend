@@ -1,16 +1,5 @@
 <script setup lang="ts">
-import { useHead } from '@unhead/vue';
 
-useHead({
-  title: 'Referral Form — The Joseph Center',
-  meta: [
-    {
-      name: 'description',
-      content:
-        "Refer an individual or family to The Joseph Center's programs in Grand Junction, Colorado.",
-    },
-  ],
-});
 </script>
 
 <template>

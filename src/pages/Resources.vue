@@ -1,16 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useHead } from '@unhead/vue';
 import { useSanity } from '@/composables/useSanity';
 import { RESOURCE_CATEGORIES } from '@/lib/resourceCategories';
-
-useHead({
-  title: 'Resources — The Joseph Center',
-  meta: [{
-    name: 'description',
-    content: 'Community resources for housing, food, legal aid, medical support, employment, and more in the Grand Valley.',
-  }],
-});
 
 interface Resource {
   _id: string;

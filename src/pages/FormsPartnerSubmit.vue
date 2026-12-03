@@ -1,16 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { useHead } from '@unhead/vue';
 import SmartLink from '@/components/ui/SmartLink.vue';
-
-useHead({
-  title: 'Partner Logo Submission — The Joseph Center',
-  meta: [
-    // Direct-link form — not in nav or footer. Keep out of search results.
-    { name: 'robots', content: 'noindex' },
-    { name: 'description', content: 'Submit your organization to be considered as a listed partner on The Joseph Center website.' },
-  ],
-});
 
 const form = reactive({
   orgName: '',

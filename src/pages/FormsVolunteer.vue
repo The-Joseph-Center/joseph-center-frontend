@@ -1,19 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, computed } from 'vue';
-import { useHead } from '@unhead/vue';
 import { useSanity } from '@/composables/useSanity';
 import SmartLink from '@/components/ui/SmartLink.vue';
-
-useHead({
-  title: 'Volunteer Form — The Joseph Center',
-  meta: [
-    {
-      name: 'description',
-      content:
-        'Sign up to volunteer with The Joseph Center in Grand Junction. Tell us a little about yourself and where you’d like to help.',
-    },
-  ],
-});
 
 // ─── Sanity-driven skills config ──────────────────────────────────────────
 

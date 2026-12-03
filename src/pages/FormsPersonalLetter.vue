@@ -1,18 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { useHead } from '@unhead/vue';
 import SmartLink from '@/components/ui/SmartLink.vue';
-
-useHead({
-  title: 'Get a Personal Letter from Mona — The Joseph Center',
-  meta: [
-    {
-      name: 'description',
-      content:
-        'Share your mailing address and receive a personal year-end letter from Mona Highline, Founder and CEO of The Joseph Center.',
-    },
-  ],
-});
 
 const form = reactive({
   firstName: '',

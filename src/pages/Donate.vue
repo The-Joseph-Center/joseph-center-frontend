@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useHead } from '@unhead/vue';
 import DonationFlow from '@/components/donate/DonationFlow.vue';
 import { useSiteStore } from '@/stores/useSiteStore';
 
@@ -13,12 +12,6 @@ const site = useSiteStore();
 // Stripe Customer Portal — shown only once the URL is configured in Studio.
 const donorPortalUrl = computed(() => site.donorPortalUrl);
 
-useHead({
-  title: 'Donate — The Joseph Center',
-  meta: [
-    { name: 'description', content: 'Support The Joseph Center in Grand Junction with a one-time or monthly gift. 100% community & foundation funded — every dollar stays local.' },
-  ],
-});
 </script>
 
 <template>

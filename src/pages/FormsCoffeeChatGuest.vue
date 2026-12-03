@@ -1,18 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive, computed } from 'vue';
-import { useHead } from '@unhead/vue';
 import SmartLink from '@/components/ui/SmartLink.vue';
-
-useHead({
-  title: 'Apply to be a Guest — Coffee Chat with Mona',
-  meta: [
-    {
-      name: 'description',
-      content:
-        "Apply to share your story on Coffee Chat with Mona at The Joseph Center. We love sharing real stories of hope from our community.",
-    },
-  ],
-});
 
 // ─── State ────────────────────────────────────────────────────────
 const currentStep = ref(1);

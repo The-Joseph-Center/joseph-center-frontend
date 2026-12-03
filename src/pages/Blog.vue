@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { useHead } from '@unhead/vue';
 import { useSanity } from '@/composables/useSanity';
 import BlogPostCard from '@/components/blog/BlogPostCard.vue';
 import BlogEpisodeCard from '@/components/blog/BlogEpisodeCard.vue';
@@ -8,14 +7,6 @@ import BlogEventCard from '@/components/blog/BlogEventCard.vue';
 import BlogFeaturedCard from '@/components/blog/BlogFeaturedCard.vue';
 import StayConnectedSection from '@/components/sections/StayConnectedSection.vue';
 import type { SanityImageSource } from '@/types/site';
-
-useHead({
-  title: 'Blog — The Joseph Center',
-  meta: [{
-    name: 'description',
-    content: 'News, stories, and updates from The Joseph Center on the Western Slope of Colorado.',
-  }],
-});
 
 type ImageWithAlt = SanityImageSource & { alt?: string | null };
 
