@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, watch, watchEffect } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useHead } from '@unhead/vue';
+import { useDynamicSeo } from '@/composables/useSeo';
 import { PortableText } from '@portabletext/vue';
 import type { TypedObject } from '@portabletext/types';
 import HeroSection from '@/components/sections/HeroSection.vue';
@@ -155,21 +155,20 @@ watch(
   }
 );
 
-// SEO — runs whenever the program (re)loads
-watchEffect(() => {
-  if (!program.value) return;
-  useHead({
-    title: `${program.value.title} — The Joseph Center`,
-    meta: [
-      {
-        name: 'description',
-        content:
-          program.value.metaDescription ||
-          `${program.value.title} at The Joseph Center in Grand Junction, CO.`,
-      },
-    ],
-  });
-});
+// Mirrors what scripts/sanity-routes.ts bakes into this page's HTML, so an
+// in-app navigation leaves the same head a crawler was served.
+useDynamicSeo(
+  computed(() =>
+    program.value
+      ? {
+          title: program.value.title,
+          description:
+            program.value.metaDescription ||
+            `${program.value.title} at The Joseph Center in Grand Junction, CO.`,
+        }
+      : null
+  )
+);
 
 function ctaClass(variant?: InlineCta['variant']) {
   switch (variant) {

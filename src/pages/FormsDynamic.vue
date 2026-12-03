@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue';
-import { useHead } from '@unhead/vue';
+import { computed } from 'vue';
+import { useDynamicSeo } from '@/composables/useSeo';
 import { useSanity } from '@/composables/useSanity';
 import BlockDynamicForm from '@/components/sections/BlockDynamicForm.vue';
 
@@ -16,14 +16,15 @@ const { data: form } = useSanity<{ title?: string }>(
 
 const bannerTitle = computed(() => form.value?.title || 'Form');
 
-watch(
-  form,
-  (val) => {
-    if (val?.title) {
-      useHead({ title: `${val.title} — The Joseph Center` });
-    }
-  },
-  { immediate: true }
+useDynamicSeo(
+  computed(() =>
+    form.value?.title
+      ? {
+          title: form.value.title,
+          description: `${form.value.title} — The Joseph Center, Grand Junction, Colorado.`,
+        }
+      : null
+  )
 );
 </script>
 

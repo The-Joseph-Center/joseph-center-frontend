@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
-import { useHead } from '@unhead/vue';
 import { PortableText } from '@portabletext/vue';
 import type { TypedObject } from '@portabletext/types';
 
@@ -53,13 +52,11 @@ watch(
   { immediate: true }
 );
 
-watch(page, (val) => {
-  if (val?.title) {
-    useHead({
-      title: `${val.title} — The Joseph Center`,
-    });
-  }
-});
+// No head of its own. All four legal routes — privacy, terms, accessibility
+// and cookies — are in the static table in @/lib/seoMeta, so useSeo() already
+// gives them a title and description that match the prerendered HTML. This
+// used to set a title from Sanity inside a watcher, which both re-registered
+// a head entry per run and could disagree with the file on disk.
 
 function formattedDate(iso?: string) {
   if (!iso) return '';

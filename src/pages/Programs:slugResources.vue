@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, watch, watchEffect } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useHead } from '@unhead/vue';
+import { useDynamicSeo } from '@/composables/useSeo';
 import ProgramCommunityResources from '@/components/sections/ProgramCommunityResources.vue';
 
 // Program sub-page that surfaces community resources scoped to a single
@@ -63,18 +63,16 @@ watch([program, loading], ([val, isLoading]) => {
   if (!isLoading && val === null) router.push('/programs');
 });
 
-watchEffect(() => {
-  if (!program.value) return;
-  useHead({
-    title: `${program.value.title} Resources — The Joseph Center`,
-    meta: [{
-      name: 'description',
-      content:
-        program.value.metaDescription ||
-        `Community resources for people connected to the ${program.value.title} program at The Joseph Center.`,
-    }],
-  });
-});
+useDynamicSeo(
+  computed(() =>
+    program.value
+      ? {
+          title: `${program.value.title} Resources`,
+          description: `Community resources for people connected to the ${program.value.title} program at The Joseph Center.`,
+        }
+      : null
+  )
+);
 </script>
 
 <template>

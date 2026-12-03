@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, watch, watchEffect, computed } from 'vue';
+import { ref, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useHead } from '@unhead/vue';
+import { useDynamicSeo } from '@/composables/useSeo';
 import { PortableText } from '@portabletext/vue';
 import type { TypedObject } from '@portabletext/types';
 import HeroSection from '@/components/sections/HeroSection.vue';
@@ -99,19 +99,16 @@ watch([event, loading], ([val, isLoading]) => {
   if (!isLoading && val === null) router.push('/events');
 });
 
-watchEffect(() => {
-  if (!event.value) return;
-  const dateStr = formatEventDate(event.value.date) ?? '';
-  useHead({
-    title: `${event.value.title} — The Joseph Center`,
-    meta: [
-      {
-        name: 'description',
-        content: `${event.value.title} at The Joseph Center in Grand Junction, CO.${dateStr ? ` ${dateStr}.` : ''}`,
-      },
-    ],
-  });
-});
+useDynamicSeo(
+  computed(() => {
+    if (!event.value) return null;
+    const dateStr = formatEventDate(event.value.date) ?? '';
+    return {
+      title: event.value.title,
+      description: `${event.value.title} at The Joseph Center in Grand Junction, CO.${dateStr ? ` ${dateStr}.` : ''}`,
+    };
+  })
+);
 
 const formattedDate = computed(() => formatEventDate(event.value?.date));
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, watch, watchEffect } from 'vue';
+import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { useHead } from '@unhead/vue';
+import { useDynamicSeo } from '@/composables/useSeo';
 import { PortableText } from '@portabletext/vue';
 import type { TypedObject } from '@portabletext/types';
 import { useSanity } from '@/composables/useSanity';
@@ -58,14 +58,18 @@ watch([post, loading], ([val, isLoading]) => {
   if (!isLoading && val === null) router.push('/blog');
 });
 
-watchEffect(() => {
-  if (post.value) {
-    useHead({
-      title: `${post.value.title} — The Joseph Center`,
-      meta: [{ name: 'description', content: post.value.excerpt ?? '' }],
-    });
-  }
-});
+useDynamicSeo(
+  computed(() =>
+    post.value
+      ? {
+          title: post.value.title,
+          description: post.value.excerpt ?? '',
+          type: 'article' as const,
+          publishedAt: post.value.publishedAt,
+        }
+      : null
+  )
+);
 
 function formatDate(d: string): string {
   return new Date(d).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
