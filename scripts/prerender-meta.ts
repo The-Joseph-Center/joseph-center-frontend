@@ -29,6 +29,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   headTags,
+  outputFile,
   prerenderablePaths,
   resolveMeta,
   schemaJsonLd,
@@ -101,9 +102,7 @@ const pages: { path: string; meta?: PageMeta }[] = [
 
 for (const { path, meta } of pages) {
   const html = inject(template, path, meta);
-  // '/' is the template's own file; everything else gets a directory so
-  // Netlify's pretty-URL handling serves it without a redirect.
-  const out = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
+  const out = join(DIST, outputFile(path));
   await mkdir(dirname(out), { recursive: true });
   await writeFile(out, html, 'utf8');
 }

@@ -272,6 +272,20 @@ export function prerenderablePaths(): string[] {
   return Object.keys(pageMeta);
 }
 
+/**
+ * Where the prerender writes a path inside dist, relative to it.
+ *
+ * Flat `donate.html`, not `donate/index.html`. With a directory, Netlify
+ * answers `/donate` with a 301 to `/donate/` — which broke the canonical the
+ * first time this shipped, because the page at `/donate/` declares its
+ * canonical as `/donate`, a URL that then redirects away. Every link the
+ * organization has ever shared, and every og:url here, uses the slashless
+ * form. A flat file is served at `/donate` with a 200 and no hop.
+ */
+export function outputFile(path: string): string {
+  return path === '/' ? 'index.html' : `${path.replace(/^\//, '')}.html`;
+}
+
 export interface HeadTag {
   /** 'meta' tags keyed by `property` are og:*; by `name` are everything else. */
   key: 'name' | 'property';

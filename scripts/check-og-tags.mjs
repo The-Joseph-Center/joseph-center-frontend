@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import {
   OG_IMAGE_PATH,
   SITE_URL,
+  outputFile,
   pageMeta,
   prerenderablePaths,
   resolveMeta,
@@ -72,7 +73,7 @@ const pages = [
 ];
 
 for (const { path, meta } of pages) {
-  const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
+  const file = join(DIST, outputFile(path));
   let html;
   try {
     html = await readFile(file, 'utf8');
@@ -135,7 +136,7 @@ try {
       continue;
     }
     const path = loc.replace(SITE_URL, '') || '/';
-    const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html');
+    const file = join(DIST, outputFile(path));
     try {
       await stat(file);
     } catch {
