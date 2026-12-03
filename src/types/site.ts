@@ -78,9 +78,11 @@ export interface DonateConfig {
   externalUrl?: string;
 }
 
-// Giving runs entirely through the on-site Stripe flow at /donate. The former
-// platform switcher (Colorado Gives / Harness) was removed once the Colorado
-// Gives campaign ended and Harness was retired.
+// Website giving runs entirely through the on-site Stripe flow at /donate. The
+// former platform switcher (Colorado Gives / Harness) was removed once the
+// Colorado Gives campaign ended and Harness was retired. The Colorado Gives
+// account is still open and still receives gifts; it is just no longer a
+// destination this site routes anyone to.
 
 export interface CampaignOverlay {
   enabled: boolean;
