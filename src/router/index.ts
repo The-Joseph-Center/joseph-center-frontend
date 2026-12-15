@@ -34,6 +34,7 @@ const ProgramsSlugResources = () => import('@/pages/Programs:slugResources.vue')
 const OurStory = () => import('@/pages/OurStory.vue');
 const ProjectDetail = () => import('@/pages/ProjectDetail.vue');
 const TeamProjectDetail = () => import('@/pages/TeamProjectDetail.vue');
+const Links = () => import('@/pages/Links.vue');
 const NotFound = () => import('@/pages/NotFound.vue');
 
 const routes = [
@@ -168,6 +169,14 @@ const routes = [
     path: '/media',
     name: 'Media',
     component: Media,
+  },
+  // The destination the Instagram bio points at, permanently, so a campaign
+  // link never means editing the bio again. Not in nav or footer — a visitor
+  // already on the site has the real navigation.
+  {
+    path: '/links',
+    name: 'Links',
+    component: Links,
   },
   {
     path: '/programs',

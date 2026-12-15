@@ -134,6 +134,11 @@ export const pageMeta: Record<string, PageMeta> = {
     description:
       'Hear directly from guests of The Joseph Center — stories of hope, resilience, and new beginnings made possible by your support.',
   },
+  '/links': {
+    title: 'Links',
+    description:
+      'Everything The Joseph Center points to from social media, in one place — our programs, ways to give or volunteer, and how to stay in touch.',
+  },
   '/transparency': {
     title: 'Transparency',
     description:
