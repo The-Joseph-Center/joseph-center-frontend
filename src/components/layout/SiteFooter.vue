@@ -168,11 +168,14 @@ const platformLabels: Record<string, string> = {
           </ul>
         </div>
 
-        <div class="jc-footer__col">
+        <!-- Guarded because the store no longer carries fallback hours: with
+             nothing fetched this rendered a bare "Hours" heading over two
+             empty lines. ContactSection already guarded the same way. -->
+        <div v-if="site.hours.office.days || site.hours.dayShelter.days" class="jc-footer__col">
           <h3 class="jc-footer__heading">Hours</h3>
           <div class="jc-footer__text">
-            <p>{{ site.hours.office.days }}<br>{{ site.hours.office.time }}</p>
-            <p><strong>Day Shelter</strong><br>{{ site.hours.dayShelter.days }}<br>{{ site.hours.dayShelter.time }}</p>
+            <p v-if="site.hours.office.days">{{ site.hours.office.days }}<br>{{ site.hours.office.time }}</p>
+            <p v-if="site.hours.dayShelter.days"><strong>Day Shelter</strong><br>{{ site.hours.dayShelter.days }}<br>{{ site.hours.dayShelter.time }}</p>
           </div>
         </div>
 

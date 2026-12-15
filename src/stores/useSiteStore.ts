@@ -11,9 +11,23 @@ export const useSiteStore = defineStore('site', {
     contactPhone: '(970) 245-4672',
     addressLine1: '2511 Belford Ave Ste B',
     addressLine2: 'Grand Junction, CO 81501',
+    // Deliberately empty, and it has to stay that way.
+    //
+    // These held 'Monday – Friday' / '8:00am – 5:00pm' and 'Mon – Sat' /
+    // '8:00am – 3:00pm'. Sanity says both are 'Tue – Fri', '9:00am – 1:00pm',
+    // so the Day Shelter fallback was wrong by four days and five hours — and
+    // it is what the contact page and the footer rendered any time the
+    // siteSettings fetch failed or had not landed yet.
+    //
+    // Wrong opening hours send someone to a closed door, which is worse than
+    // showing none. There is also no safe value to put here: a second copy of
+    // the hours just drifts again the next time staff edit them in the Studio,
+    // and nothing would notice. SiteLayout patches these from siteSettings,
+    // and both ContactSection and SiteFooter hide the block while they are
+    // blank.
     hours: {
-      office: { days: 'Monday – Friday', time: '8:00am – 5:00pm' },
-      dayShelter: { days: 'Mon – Sat', time: '8:00am – 3:00pm' },
+      office: { days: '', time: '' },
+      dayShelter: { days: '', time: '' },
     },
     ctaLabel: '',
     ctaUrl: '/contact',
