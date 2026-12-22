@@ -265,4 +265,16 @@ router.onError((err, to) => {
   window.location.assign(to.fullPath);
 });
 
+// Metricool counts one visit per page load, and this is a single-page app: a
+// visitor who reads five pages would count as one view of the first. The
+// snippet in index.html counts the first page; this counts each page after it.
+// Skipped on the first navigation (already counted) and when only the query
+// or hash changed (the same page). Same hash as index.html.
+const METRICOOL_HASH = 'd98f70fa8f3df849fe85ed35aa279e18';
+type BeTracker = { t: (a: Record<string, string>) => void };
+router.afterEach((to, from, failure) => {
+  if (failure || from.matched.length === 0 || to.path === from.path) return;
+  (window as unknown as { beTracker?: BeTracker }).beTracker?.t({ hash: METRICOOL_HASH });
+});
+
 export default router;
