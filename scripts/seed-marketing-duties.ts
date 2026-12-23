@@ -26,7 +26,7 @@ import { createClient } from '@libsql/client';
 import { RULES } from '../../dashboard/src/lib/capabilities';
 
 const APPLY = process.env.APPLY === 'yes';
-const SOURCE = '../jc_marketing_recurring_duties.json';
+const SOURCE = '../docs/marketing-planner/jc_marketing_recurring_duties.json';
 
 const env = Object.fromEntries(
   fs.readFileSync('.env', 'utf8').split('\n')
